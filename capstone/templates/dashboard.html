@@ -1,0 +1,745 @@
+<!-- templates/dashboard.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataFlow Platform</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- NAVBAR -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<nav class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border-b border-gray-700 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+
+            <!-- Logo -->
+            <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 bg-indigo-500 rounded-lg flex items-center justify-center">
+                    <span class="text-white text-lg font-bold">⚡</span>
+                </div>
+                <div>
+                    <h1 class="text-white font-bold text-lg leading-tight">DataFlow</h1>
+                    <p class="text-gray-400 text-xs">Engineering Platform</p>
+                </div>
+            </div>
+
+            <!-- Tab Buttons (Desktop + Mobile) -->
+            <div class="flex items-center space-x-1">
+                <button onclick="switchTab('overview')" id="tab-overview"
+                    class="tab-btn px-3 py-2 rounded-lg text-sm font-medium bg-indigo-500 text-white">
+                    📊 <span class="hidden sm:inline">Overview</span>
+                </button>
+                <button onclick="switchTab('weather')" id="tab-weather"
+                    class="tab-btn px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-slate-700">
+                    🌤️ <span class="hidden sm:inline">Weather</span>
+                </button>
+                <button onclick="switchTab('news')" id="tab-news"
+                    class="tab-btn px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-slate-700">
+                    📰 <span class="hidden sm:inline">News</span>
+                </button>
+                <button onclick="switchTab('api')" id="tab-api"
+                    class="tab-btn px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-slate-700">
+                    🔌 <span class="hidden sm:inline">API</span>
+                </button>
+            </div>
+
+            <!-- Right Side -->
+            <div class="flex items-center space-x-3">
+                <span class="hidden sm:flex items-center space-x-1.5 bg-green-500/10 text-green-400 px-3 py-1.5 rounded-full text-xs font-medium">
+                    <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                    <span>Active</span>
+                </span>
+                <a href="/docs" target="_blank"
+                    class="bg-indigo-500 hover:bg-indigo-600 text-white px-3 py-2 rounded-lg text-sm font-medium transition">
+                    Docs →
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- MAIN CONTENT -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+
+<!-- ─────────────────────────────────────────────────────────────────
+     TAB 1: OVERVIEW (visible by default)
+     ───────────────────────────────────────────────────────────────── -->
+<div id="content-overview" class="tab-content">
+
+    <!-- Stat Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
+
+        <div class="bg-white rounded-2xl p-5 shadow-sm card-hover border border-gray-100">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-500">Cities Tracked</p>
+                    <p class="text-3xl font-bold text-gray-900 mt-1">{{ total_cities }}</p>
+                    <p class="text-xs text-gray-400 mt-1">From CSV ingestion</p>
+                </div>
+                <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-2xl">🏙️</div>
+            </div>
+            <div class="mt-3">
+                <span class="bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full text-xs font-medium">CSV Source</span>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-sm card-hover border border-gray-100">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-500">Weather Records</p>
+                    <p class="text-3xl font-bold text-gray-900 mt-1">{{ weather|length }}</p>
+                    <p class="text-xs text-gray-400 mt-1">Real-time API data</p>
+                </div>
+                <div class="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center text-2xl">🌤️</div>
+            </div>
+            <div class="mt-3">
+                <span class="bg-amber-50 text-amber-600 px-2 py-0.5 rounded-full text-xs font-medium">API Source</span>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-sm card-hover border border-gray-100">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-500">News Articles</p>
+                    <p class="text-3xl font-bold text-gray-900 mt-1">{{ total_news }}</p>
+                    <p class="text-xs text-gray-400 mt-1">Multi-source scraping</p>
+                </div>
+                <div class="w-12 h-12 bg-purple-50 rounded-xl flex items-center justify-center text-2xl">📰</div>
+            </div>
+            <div class="mt-3">
+                <span class="bg-purple-50 text-purple-600 px-2 py-0.5 rounded-full text-xs font-medium">RSS Scraping</span>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-sm card-hover border border-gray-100">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-500">Data Sources</p>
+                    <p class="text-3xl font-bold text-gray-900 mt-1">3</p>
+                    <p class="text-xs text-gray-400 mt-1">CSV + API + Scraping</p>
+                </div>
+                <div class="w-12 h-12 bg-green-50 rounded-xl flex items-center justify-center text-2xl">📡</div>
+            </div>
+            <div class="mt-3">
+                <span class="bg-green-50 text-green-600 px-2 py-0.5 rounded-full text-xs font-medium">All Active</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-semibold text-gray-800">📊 News by Source</h2>
+                <span class="text-xs text-gray-400 bg-gray-50 px-3 py-1 rounded-full">Live Data</span>
+            </div>
+            <canvas id="sourceChart" height="220"></canvas>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-semibold text-gray-800">🏷️ News by Category</h2>
+                <span class="text-xs text-gray-400 bg-gray-50 px-3 py-1 rounded-full">Live Data</span>
+            </div>
+            <canvas id="categoryChart" height="220"></canvas>
+        </div>
+    </div>
+
+    <!-- Keywords + Pipeline -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6">
+
+        <!-- Keywords -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+            <h2 class="text-lg font-semibold text-gray-800 mb-4">🔑 Trending Keywords</h2>
+            <div class="space-y-3">
+                {% for word, count in top_keywords %}
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <span class="w-6 h-6 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center text-xs font-bold">{{ loop.index }}</span>
+                        <span class="text-sm font-medium text-gray-700 capitalize">{{ word }}</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-20 h-2 bg-gray-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-indigo-500 rounded-full" style="width: {{ (count / top_keywords[0][1] * 100)|round }}%"></div>
+                        </div>
+                        <span class="text-xs text-gray-500 w-8 text-right">{{ count }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Pipeline Architecture -->
+        <div class="lg:col-span-2 bg-gradient-to-br from-slate-900 to-slate-800 rounded-2xl p-6 shadow-sm text-white">
+            <h2 class="text-lg font-semibold mb-4">🏗️ Pipeline Architecture</h2>
+            <div class="grid grid-cols-5 gap-2 text-center">
+                <div>
+                    <div class="bg-blue-500/20 border border-blue-500/30 rounded-xl p-3">
+                        <span class="text-2xl">📥</span>
+                        <p class="text-xs font-medium mt-2">Ingestion</p>
+                    </div>
+                    <p class="text-[10px] text-gray-400 mt-1">CSV+API+RSS</p>
+                </div>
+                <div class="flex items-center justify-center text-gray-500">→</div>
+                <div>
+                    <div class="bg-green-500/20 border border-green-500/30 rounded-xl p-3">
+                        <span class="text-2xl">💾</span>
+                        <p class="text-xs font-medium mt-2">Storage</p>
+                    </div>
+                    <p class="text-[10px] text-gray-400 mt-1">SQLite</p>
+                </div>
+                <div class="flex items-center justify-center text-gray-500">→</div>
+                <div>
+                    <div class="bg-purple-500/20 border border-purple-500/30 rounded-xl p-3">
+                        <span class="text-2xl">⚙️</span>
+                        <p class="text-xs font-medium mt-2">Process</p>
+                    </div>
+                    <p class="text-[10px] text-gray-400 mt-1">Clean</p>
+                </div>
+            </div>
+            <div class="mt-4 grid grid-cols-2 gap-3">
+                <div class="bg-amber-500/20 border border-amber-500/30 rounded-xl p-3 text-center">
+                    <span class="text-xl">🔌</span>
+                    <p class="text-xs font-medium mt-1">REST API (FastAPI)</p>
+                    <p class="text-[10px] text-gray-400 mt-1">12 Endpoints</p>
+                </div>
+                <div class="bg-pink-500/20 border border-pink-500/30 rounded-xl p-3 text-center">
+                    <span class="text-xl">📊</span>
+                    <p class="text-xs font-medium mt-1">Visualization</p>
+                    <p class="text-[10px] text-gray-400 mt-1">Dashboard</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- ─────────────────────────────────────────────────────────────────
+     TAB 2: WEATHER
+     ───────────────────────────────────────────────────────────────── -->
+<div id="content-weather" class="tab-content" style="display:none;">
+
+    <!-- Weather Summary -->
+    {% if weather_summary %}
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white rounded-xl p-4 shadow-sm border text-center">
+            <p class="text-xs text-gray-400">🌡️ Average</p>
+            <p class="text-2xl font-bold text-gray-800">{{ weather_summary.avg_temp }}°C</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border text-center">
+            <p class="text-xs text-gray-400">🔥 Highest</p>
+            <p class="text-2xl font-bold text-red-500">{{ weather_summary.max_temp }}°C</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border text-center">
+            <p class="text-xs text-gray-400">🥶 Lowest</p>
+            <p class="text-2xl font-bold text-blue-500">{{ weather_summary.min_temp }}°C</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border text-center">
+            <p class="text-xs text-gray-400">📍 Cities</p>
+            <p class="text-2xl font-bold text-gray-800">{{ weather_summary.total_records }}</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Weather Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-6">
+        {% for w in weather %}
+        <div class="bg-white rounded-2xl overflow-hidden shadow-sm card-hover border border-gray-100">
+            <div class="h-1.5
+                {% if w.temperature < 10 %}bg-blue-500
+                {% elif w.temperature < 25 %}bg-green-500
+                {% elif w.temperature < 35 %}bg-orange-500
+                {% else %}bg-red-500{% endif %}"></div>
+            <div class="p-5">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <h3 class="font-bold text-gray-900 text-lg">{{ w.city }}</h3>
+                        <p class="text-xs text-gray-400 mt-0.5">{{ w.country }}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-3xl font-bold
+                            {% if w.temperature < 10 %}text-blue-500
+                            {% elif w.temperature < 25 %}text-green-500
+                            {% elif w.temperature < 35 %}text-orange-500
+                            {% else %}text-red-500{% endif %}">
+                            {{ w.temperature }}°
+                        </p>
+                        <p class="text-xs text-gray-400">Feels {{ w.feels_like }}°</p>
+                    </div>
+                </div>
+                <p class="text-sm text-gray-600 capitalize mt-3 mb-3">{{ w.description }}</p>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="bg-gray-50 rounded-lg p-2">
+                        <p class="text-[10px] text-gray-400">💧</p>
+                        <p class="text-xs font-semibold text-gray-700">{{ w.humidity }}%</p>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-2">
+                        <p class="text-[10px] text-gray-400">💨</p>
+                        <p class="text-xs font-semibold text-gray-700">{{ w.wind_speed }}</p>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-2">
+                        <p class="text-[10px] text-gray-400">🔽</p>
+                        <p class="text-xs font-semibold text-gray-700">{{ w.pressure }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Temperature Chart -->
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">🌡️ Temperature Comparison</h2>
+        <canvas id="tempChart" height="100"></canvas>
+    </div>
+</div>
+
+
+<!-- ─────────────────────────────────────────────────────────────────
+     TAB 3: NEWS
+     ───────────────────────────────────────────────────────────────── -->
+<div id="content-news" class="tab-content" style="display:none;">
+
+    <!-- Search + Filters -->
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex flex-col sm:flex-row items-center gap-3 mb-6">
+        <div class="flex items-center flex-1 w-full sm:w-auto">
+            <span class="text-gray-400 mr-2">🔍</span>
+            <input type="text" id="newsSearch" placeholder="Search headlines..."
+                   oninput="filterNews()"
+                   class="flex-1 outline-none text-sm text-gray-700 placeholder-gray-400 bg-transparent">
+        </div>
+
+        <select id="sourceFilter" onchange="filterNews()"
+                class="text-sm border border-gray-200 rounded-lg px-3 py-2 text-gray-600 outline-none focus:border-indigo-400 w-full sm:w-auto">
+            <option value="">All Sources</option>
+            {% for source in news_by_source.keys() %}
+            <option value="{{ source }}">{{ source }}</option>
+            {% endfor %}
+        </select>
+
+        <select id="categoryFilter" onchange="filterNews()"
+                class="text-sm border border-gray-200 rounded-lg px-3 py-2 text-gray-600 outline-none focus:border-indigo-400 w-full sm:w-auto">
+            <option value="">All Categories</option>
+            {% for cat in news_by_category.keys() %}
+            <option value="{{ cat }}">{{ cat }}</option>
+            {% endfor %}
+        </select>
+
+        <button onclick="clearFilters()"
+                class="text-sm text-gray-400 hover:text-red-500 transition px-2">✕ Clear</button>
+    </div>
+
+    <!-- Article Count -->
+    <p id="articleCount" class="text-sm text-gray-500 mb-3">Showing {{ news|length }} articles</p>
+
+    <!-- News Cards -->
+    <div id="newsContainer" class="space-y-3">
+        {% for n in news %}
+        <div class="news-card bg-white rounded-xl p-5 shadow-sm border border-gray-100 card-hover"
+             data-source="{{ n.source }}"
+             data-category="{{ n.category }}"
+             data-headline="{{ n.headline|lower }}">
+
+            <div class="flex items-start justify-between">
+                <div class="flex-1 pr-4">
+                    <div class="flex items-center flex-wrap gap-2 mb-2">
+                        {% if n.source == "BBC News" %}
+                        <span class="px-2 py-0.5 bg-red-50 text-red-600 rounded-full text-xs font-semibold">BBC</span>
+                        {% elif n.source == "Al Jazeera" %}
+                        <span class="px-2 py-0.5 bg-amber-50 text-amber-600 rounded-full text-xs font-semibold">AJ</span>
+                        {% elif n.source == "NY Times" %}
+                        <span class="px-2 py-0.5 bg-gray-100 text-gray-700 rounded-full text-xs font-semibold">NYT</span>
+                        {% else %}
+                        <span class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded-full text-xs font-semibold">{{ n.source }}</span>
+                        {% endif %}
+
+                        <span class="px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded-full text-xs font-medium">{{ n.category }}</span>
+                    </div>
+
+                    <a href="{{ n.url }}" target="_blank"
+                       class="text-gray-900 font-semibold text-sm hover:text-indigo-600 transition leading-snug block">
+                        {{ n.headline }}
+                    </a>
+
+                    <p class="text-xs text-gray-400 mt-2">
+                        👤 {{ n.author }} · {{ n.published_date[:25] if n.published_date else 'Recent' }}
+                    </p>
+                </div>
+
+                <a href="{{ n.url }}" target="_blank"
+                   class="shrink-0 w-8 h-8 bg-gray-50 hover:bg-indigo-50 rounded-lg flex items-center justify-center text-gray-400 hover:text-indigo-500 transition">
+                    ↗
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- No Results -->
+    <div id="noResults" class="hidden text-center py-12">
+        <p class="text-gray-400 text-lg">😕 No articles match your filters</p>
+        <button onclick="clearFilters()" class="mt-3 text-sm text-indigo-500 hover:underline">Clear all filters</button>
+    </div>
+</div>
+
+
+<!-- ─────────────────────────────────────────────────────────────────
+     TAB 4: API REFERENCE
+     ───────────────────────────────────────────────────────────────── -->
+<div id="content-api" class="tab-content" style="display:none;">
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6">
+
+        <!-- Quick Links -->
+        <div class="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl p-6 text-white">
+            <h2 class="text-lg font-bold mb-4">⚡ Quick Access</h2>
+            <div class="space-y-3">
+                <a href="/docs" target="_blank"
+                   class="flex items-center justify-between bg-white/10 hover:bg-white/20 rounded-xl px-4 py-3 transition">
+                    <span class="text-sm font-medium">📘 Swagger UI</span>
+                    <span class="text-xs opacity-75">/docs →</span>
+                </a>
+                <a href="/redoc" target="_blank"
+                   class="flex items-center justify-between bg-white/10 hover:bg-white/20 rounded-xl px-4 py-3 transition">
+                    <span class="text-sm font-medium">📕 ReDoc</span>
+                    <span class="text-xs opacity-75">/redoc →</span>
+                </a>
+                <a href="/api/stats" target="_blank"
+                   class="flex items-center justify-between bg-white/10 hover:bg-white/20 rounded-xl px-4 py-3 transition">
+                    <span class="text-sm font-medium">📊 Platform Stats</span>
+                    <span class="text-xs opacity-75">/api/stats →</span>
+                </a>
+                <a href="/api/health" target="_blank"
+                   class="flex items-center justify-between bg-white/10 hover:bg-white/20 rounded-xl px-4 py-3 transition">
+                    <span class="text-sm font-medium">💚 Health Check</span>
+                    <span class="text-xs opacity-75">/api/health →</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Endpoints List -->
+        <div class="lg:col-span-2 bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+            <h2 class="text-lg font-semibold text-gray-800 mb-4">🔌 REST API Endpoints (12 total)</h2>
+            <div class="space-y-2">
+
+                {% set endpoints = [
+                    ("/api/cities", "All cities from CSV", "/api/cities"),
+                    ("/api/cities/{name}", "Single city details", "/api/cities/Delhi"),
+                    ("/api/weather", "Latest weather data", "/api/weather"),
+                    ("/api/weather?city=Delhi", "Weather for one city", "/api/weather?city=Delhi"),
+                    ("/api/weather/stats", "Temperature statistics", "/api/weather/stats"),
+                    ("/api/weather/alerts", "Extreme weather alerts", "/api/weather/alerts"),
+                    ("/api/news", "All news (filterable)", "/api/news?limit=5"),
+                    ("/api/news/search?q=climate", "Search headlines", "/api/news/search?q=climate"),
+                    ("/api/news/sources", "Source & category counts", "/api/news/sources"),
+                    ("/api/news/keywords", "Top trending keywords", "/api/news/keywords"),
+                    ("/api/stats", "Platform overview", "/api/stats"),
+                    ("/api/logs", "Pipeline execution logs", "/api/logs"),
+                ] %}
+
+                {% for path, desc, link in endpoints %}
+                <a href="{{ link }}" target="_blank"
+                   class="flex items-center space-x-3 bg-gray-50 rounded-xl px-4 py-3 hover:bg-indigo-50 transition group">
+                    <span class="px-2 py-0.5 bg-green-100 text-green-700 rounded text-xs font-bold">GET</span>
+                    <code class="text-sm text-gray-700 flex-1 group-hover:text-indigo-600 transition">{{ path }}</code>
+                    <span class="text-xs text-gray-400 hidden sm:inline">{{ desc }}</span>
+                    <span class="text-gray-300 group-hover:text-indigo-400">→</span>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Example Response -->
+    <div class="bg-slate-900 rounded-2xl p-6 text-white">
+        <div class="flex items-center justify-between mb-3">
+            <h3 class="font-semibold text-sm">Example: GET /api/weather?city=Delhi</h3>
+            <span class="px-2 py-0.5 bg-green-500/20 text-green-400 rounded text-xs">200 OK</span>
+        </div>
+        <pre class="text-xs text-gray-300 overflow-x-auto"><code>{
+  "status": "success",
+  "count": 1,
+  "data": [
+    {
+      "city": "Delhi",
+      "country": "India",
+      "temperature": 32.5,
+      "feels_like": 34.1,
+      "humidity": 65,
+      "wind_speed": 4.2,
+      "description": "clear sky"
+    }
+  ]
+}</code></pre>
+    </div>
+
+    <!-- Live API Tester -->
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mt-5">
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">🧪 Live API Tester</h2>
+        <div class="flex flex-col sm:flex-row gap-3">
+            <select id="apiSelect" class="flex-1 border border-gray-200 rounded-lg px-4 py-2.5 text-sm outline-none focus:border-indigo-400">
+                <option value="/api/cities">GET /api/cities</option>
+                <option value="/api/weather">GET /api/weather</option>
+                <option value="/api/weather/stats">GET /api/weather/stats</option>
+                <option value="/api/weather/alerts">GET /api/weather/alerts</option>
+                <option value="/api/news?limit=3">GET /api/news?limit=3</option>
+                <option value="/api/news/sources">GET /api/news/sources</option>
+                <option value="/api/news/keywords">GET /api/news/keywords</option>
+                <option value="/api/stats">GET /api/stats</option>
+                <option value="/api/health">GET /api/health</option>
+                <option value="/api/logs?limit=3">GET /api/logs?limit=3</option>
+            </select>
+            <button onclick="testApi()"
+                    class="bg-indigo-500 hover:bg-indigo-600 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition">
+                Send Request →
+            </button>
+        </div>
+        <div id="apiResult" class="mt-4 bg-slate-900 rounded-xl p-4 text-xs text-gray-300 overflow-x-auto hidden">
+            <pre id="apiResultContent"></pre>
+        </div>
+    </div>
+</div>
+
+
+</main>
+
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- FOOTER -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<footer class="border-t border-gray-200 mt-10">
+    <div class="max-w-7xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between text-sm text-gray-400">
+        <p>🏗️ Capstone Project — Integrated Data Engineering Platform</p>
+        <p class="mt-2 sm:mt-0">
+            <span class="text-indigo-500 font-medium">FastAPI</span> +
+            <span class="text-cyan-500 font-medium">Tailwind</span> +
+            <span class="text-amber-500 font-medium">Chart.js</span>
+        </p>
+    </div>
+</footer>
+
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- JAVASCRIPT — ALL LOGIC HERE -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<script>
+    // ═══════════════════════════════════════════════════════════════
+    // TAB SWITCHING (THE FIX)
+    // ═══════════════════════════════════════════════════════════════
+    function switchTab(tabName) {
+        // 1. Hide ALL tab contents using inline style
+        document.querySelectorAll('.tab-content').forEach(function(el) {
+            el.style.display = 'none';
+        });
+
+        // 2. Remove active style from ALL buttons
+        document.querySelectorAll('.tab-btn').forEach(function(btn) {
+            btn.classList.remove('bg-indigo-500', 'text-white');
+            btn.classList.add('text-gray-300');
+        });
+
+        // 3. Show selected tab content
+        var content = document.getElementById('content-' + tabName);
+        if (content) {
+            content.style.display = 'block';
+        }
+
+        // 4. Highlight selected button
+        var btn = document.getElementById('tab-' + tabName);
+        if (btn) {
+            btn.classList.add('bg-indigo-500', 'text-white');
+            btn.classList.remove('text-gray-300');
+        }
+
+        // 5. Scroll to top
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+
+    // ═══════════════════════════════════════════════════════════════
+    // NEWS SEARCH & FILTER
+    // ═══════════════════════════════════════════════════════════════
+    function filterNews() {
+        var search = document.getElementById('newsSearch').value.toLowerCase();
+        var source = document.getElementById('sourceFilter').value;
+        var category = document.getElementById('categoryFilter').value;
+        var visibleCount = 0;
+
+        document.querySelectorAll('.news-card').forEach(function(card) {
+            var headline = card.getAttribute('data-headline') || '';
+            var cardSource = card.getAttribute('data-source') || '';
+            var cardCategory = card.getAttribute('data-category') || '';
+
+            var matchSearch = !search || headline.indexOf(search) !== -1;
+            var matchSource = !source || cardSource === source;
+            var matchCategory = !category || cardCategory === category;
+
+            if (matchSearch && matchSource && matchCategory) {
+                card.style.display = 'block';
+                visibleCount++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+
+        // Update count
+        document.getElementById('articleCount').textContent = 'Showing ' + visibleCount + ' articles';
+
+        // Show/hide no results
+        document.getElementById('noResults').style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+
+    function clearFilters() {
+        document.getElementById('newsSearch').value = '';
+        document.getElementById('sourceFilter').value = '';
+        document.getElementById('categoryFilter').value = '';
+        filterNews();
+    }
+
+
+    // ═══════════════════════════════════════════════════════════════
+    // LIVE API TESTER
+    // ═══════════════════════════════════════════════════════════════
+    function testApi() {
+        var endpoint = document.getElementById('apiSelect').value;
+        var resultDiv = document.getElementById('apiResult');
+        var resultContent = document.getElementById('apiResultContent');
+
+        resultDiv.style.display = 'block';
+        resultContent.textContent = 'Loading...';
+
+        fetch(endpoint)
+            .then(function(response) { return response.json(); })
+            .then(function(data) {
+                resultContent.textContent = JSON.stringify(data, null, 2);
+            })
+            .catch(function(err) {
+                resultContent.textContent = 'Error: ' + err.message;
+            });
+    }
+
+
+    // ═══════════════════════════════════════════════════════════════
+    // CHARTS (only init once on page load)
+    // ═══════════════════════════════════════════════════════════════
+
+    // Source Doughnut Chart
+    var sourceLabels = {{ news_by_source.keys()|list|tojson }};
+    var sourceValues = {{ news_by_source.values()|list|tojson }};
+
+    new Chart(document.getElementById('sourceChart'), {
+        type: 'doughnut',
+        data: {
+            labels: sourceLabels,
+            datasets: [{
+                data: sourceValues,
+                backgroundColor: ['#ef4444', '#f59e0b', '#6366f1', '#10b981', '#ec4899', '#8b5cf6'],
+                borderWidth: 0,
+                hoverOffset: 8,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom', labels: { padding: 15, font: { size: 12 } } }
+            },
+            cutout: '65%',
+        }
+    });
+
+    // Category Bar Chart
+    var catLabels = {{ news_by_category.keys()|list|tojson }};
+    var catValues = {{ news_by_category.values()|list|tojson }};
+
+    new Chart(document.getElementById('categoryChart'), {
+        type: 'bar',
+        data: {
+            labels: catLabels,
+            datasets: [{
+                label: 'Articles',
+                data: catValues,
+                backgroundColor: ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#ec4899'],
+                borderRadius: 8,
+                borderSkipped: false,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { color: '#f3f4f6' } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    // Temperature Chart
+    var weatherCities = {{ weather|map(attribute='city')|list|tojson }};
+    var weatherTemps = {{ weather|map(attribute='temperature')|list|tojson }};
+
+    var tempColors = weatherTemps.map(function(t) {
+        if (t < 10) return '#3b82f6';
+        if (t < 25) return '#22c55e';
+        if (t < 35) return '#f97316';
+        return '#ef4444';
+    });
+
+    new Chart(document.getElementById('tempChart'), {
+        type: 'bar',
+        data: {
+            labels: weatherCities,
+            datasets: [{
+                label: 'Temperature °C',
+                data: weatherTemps,
+                backgroundColor: tempColors,
+                borderRadius: 6,
+                borderSkipped: false,
+            }]
+        },
+        options: {
+            responsive: true,
+            indexAxis: 'y',
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { beginAtZero: true, grid: { color: '#f3f4f6' }, title: { display: true, text: '°C' } },
+                y: { grid: { display: false } }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>

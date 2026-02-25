@@ -1,0 +1,4 @@
+id,name,department,performance_score,is_active,contact.email,contact.phone
+1,Alice Smith,Engineering,95.5,True,alice@example.com,555-0101
+2,Bob Jones,Marketing,,True,bob@example.com,
+3,Charlie Davis,Sales,88.0,False,,555-0103

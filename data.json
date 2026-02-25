@@ -1,0 +1,35 @@
+[
+  {
+    "id": 1,
+    "name": "Alice Smith",
+    "department": "Engineering",
+    "contact": {
+      "email": "alice@example.com",
+      "phone": "555-0101"
+    },
+    "performance_score": 95.5,
+    "is_active": true
+  },
+  {
+    "id": 2,
+    "name": "Bob Jones",
+    "department": "Marketing",
+    "contact": {
+      "email": "bob@example.com",
+      "phone": null
+    },
+    "performance_score": null,
+    "is_active": true
+  },
+  {
+    "id": 3,
+    "name": "Charlie Davis",
+    "department": "Sales",
+    "contact": {
+      "email": null,
+      "phone": "555-0103"
+    },
+    "performance_score": 88.0,
+    "is_active": false
+  }
+]
